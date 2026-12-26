@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>편집 화면</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700&family=Nanum+Myeongjo:wght@400;700&family=Gowun+Batang&family=Nanum+Pen+Script&family=Black+Han+Sans&display=swap">
+<style>
+body{margin:0;background:#17141a}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ff7a6b;outline-offset:2px}
+button{transition:filter .15s}button:hover:enabled{filter:brightness(1.12)}
+input[type=checkbox]{appearance:none;flex:none;width:42px;height:26px;border-radius:13px;background:#5d5468;cursor:pointer;transition:background .15s}
+input[type=checkbox]::before{content:"";display:block;width:20px;height:20px;margin:3px;border-radius:50%;background:#f5f1f7;transition:transform .15s}
+input[type=checkbox]:checked{background:#a48af5}input[type=checkbox]:checked::before{transform:translateX(16px)}
+input[type=range]{appearance:none;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#5d5468}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:#c9b8ff}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:8px}input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+@media (prefers-reduced-motion:reduce){*,::before{transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; background: #17141a; color: #f5f1f7; color-scheme: dark; font-family: 'Gothic A1', 'Malgun Gothic', sans-serif; font-size: 15px; line-height: 1.4">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 64px; box-sizing: border-box; padding: 8px 18px">
+<h1 style="margin: 0; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path d="M9 2H14V30H9Q2 30 2 23V9Q2 2 9 2Z" fill="#c9b8ff"></path><path d="M18 2H23Q30 2 30 9V13H18Z" fill="#ffb48c"></path><path d="M18 17H30V23Q30 30 23 30H18Z" fill="#ff9fc4"></path></svg>동영상 분할</h1>
+<sc-if value="{{isEdit}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{goStart}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #38323f; font-weight: 500"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path></svg>파일 열기</button>
+<div style="flex: 1 1 260px; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 12px; align-items: baseline"><strong style="font-weight: 600">C0012.MP4</strong><span style="color: #b8afc0; font-size: 14px">29분 52초 · 11.2GB · 1920×1080</span></div>
+<button onClick="{{undo}}" disabled="{{noUndo}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; font-weight: 500"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-2"></path></svg>실행 취소</button>
+<button onClick="{{openSave}}" disabled="{{noClips}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 24px; border: 0; border-radius: 999px; background: #c9b8ff; color: #1f1636; font-size: 16px; font-weight: 700"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"></path></svg><span>{{count}}개 구간 저장</span></button>
+</sc-if>
+</header>
+
+<sc-if value="{{isStart}}" hint-placeholder-val="{{ false }}">
+<main onDragOver="{{over}}" onDrop="{{drop}}" style="flex: 1; display: flex; padding: 0 12px 12px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; padding: 40px 20px; border: 2px dashed #766c80; border-radius: 28px; background: #221e27">
+<div aria-hidden="true" style="display: flex; gap: 22px; align-items: center; width: 100%; max-width: 900px; padding-bottom: 16px">
+<sc-for list="{{pieces}}" as="p" hint-placeholder-count="3">
+<div style="flex: {{p.grow}} 1 0; min-width: 0; display: flex; gap: 3px; padding: 9px; background: {{p.hue}}; border-radius: 22px; transform: translateY({{p.dy}}) rotate({{p.rot}})">
+<sc-for list="{{p.shots}}" as="s" hint-placeholder-count="3">
+<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" style="flex: 1 1 0; min-width: 0; height: 118px; display: block; border-radius: 13px"><rect width="160" height="90" fill="{{s.cur}}"></rect><path d="M66 0H92L142 74H22Z" fill="{{s.beam}}" opacity=".34"></path><rect y="70" width="160" height="20" fill="{{s.floor}}"></rect><path d="M66 56H118V49H114Q112 34 78 28L72 49H66ZM72 56h4v18h-4zM108 56h4v18h-4zM51 45q5-4 8 2l8 5v3h-8v5h4v14h-4V63H49Z" fill="#141114"></path><circle cx="56" cy="39" r="4.500" fill="#141114"></circle></svg>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<div style="text-align: center; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 40px; line-height: 1.25; font-weight: 700; word-break: keep-all">나눌 동영상을 여기로 끌어오세요</h2>
+<p style="margin: 0; color: #b8afc0; font-size: 16px; word-break: keep-all">MP4, MOV, MTS, MKV, AVI 등 대부분의 동영상을 열 수 있습니다.</p>
+</div>
+<button onClick="{{loadFile}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 56px; padding: 0 34px; border: 0; border-radius: 999px; background: #c9b8ff; color: #1f1636; font-size: 18px; font-weight: 700"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path></svg>파일 열기</button>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{isEdit}}" hint-placeholder-val="{{ true }}">
+<main style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; padding: 0 12px 12px">
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<section aria-label="재생 화면" style="flex: 1 1 auto; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: #221e27">
+<div style="position: relative; flex: 1 1 300px; min-height: 220px; overflow: hidden; container-type: size; background: {{v.cur2}}">
+<svg viewBox="0 0 1280 720" role="img" aria-label="무대에서 피아노를 연주하는 예시 영상" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block">
+<defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{v.cur2}}"></stop><stop offset="1" stop-color="{{v.cur}}"></stop></linearGradient><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{v.beam}}" stop-opacity=".62"></stop><stop offset="1" stop-color="{{v.beam}}" stop-opacity=".16"></stop></linearGradient><linearGradient id="lid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4348"></stop><stop offset="1" stop-color="#1d191c"></stop></linearGradient><clipPath id="fr"><rect width="1280" height="720"></rect></clipPath></defs>
+<g clip-path="url(#fr)">
+<rect width="1280" height="560" fill="url(#wall)"></rect>
+<path d="M0 0H34V560H10ZM80 0H114V560H90ZM160 0H194V560H170ZM240 0H274V560H250ZM320 0H354V560H330ZM400 0H434V560H410ZM480 0H514V560H490ZM560 0H594V560H570ZM640 0H674V560H650ZM720 0H754V560H730ZM800 0H834V560H810ZM880 0H914V560H890ZM960 0H994V560H970ZM1040 0H1074V560H1050ZM1120 0H1154V560H1130ZM1200 0H1234V560H1210Z" fill="#000000" opacity=".2"></path>
+<rect y="556" width="1280" height="164" fill="{{v.floor}}"></rect>
+<path d="M0 600H1280M0 652H1280" stroke="#000000" stroke-width="3" opacity=".18"></path>
+<path d="M560 0H720L1130 628H190Z" fill="url(#beam)"></path>
+<ellipse cx="660" cy="628" rx="470" ry="56" fill="{{v.beam}}" opacity=".5"></ellipse>
+<ellipse cx="690" cy="640" rx="330" ry="22" fill="#000000" opacity=".4"></ellipse>
+<path d="M560 404L618 214Q770 196 900 262Q960 296 964 404Z" fill="url(#lid)"></path>
+<path d="M618 214Q770 196 900 262Q960 296 964 404" fill="none" stroke="{{v.beam}}" stroke-width="4"></path>
+<path d="M800 404L838 262" stroke="#0f0d0f" stroke-width="7"></path>
+<path d="M524 404H964Q984 404 984 424V452Q984 474 960 474H540V462H500V438H524Z" fill="#141114"></path>
+<path d="M524 407H964" stroke="{{v.beam}}" stroke-width="4" opacity=".8"></path>
+<rect x="502" y="432" width="50" height="8" fill="#f4efe4"></rect>
+<path d="M566 474h24l-7 146h-11zM760 474h20l-6 134h-9zM920 474h24l-7 146h-11zM660 474h30l-6 122h-18z" fill="#141114"></path>
+<path d="M356 502h112v14H356zM368 516h10v106h-10zM446 516h10v106h-10z" fill="#141114"></path>
+<g transform="{{v.sway}}"><path d="M380 504Q366 416 398 366Q424 344 446 372Q458 420 446 504Z" fill="#26212a"></path><path d="M428 382L470 436L522 428" fill="none" stroke="#26212a" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"></path><path d="M440 366Q456 420 446 490" fill="none" stroke="{{v.beam}}" stroke-width="4" opacity=".7"></path><circle cx="430" cy="318" r="30" fill="#e2b48e"></circle><path d="M400 324Q392 282 430 284Q458 286 456 306Q436 302 430 316Q428 340 412 346Q402 340 400 324Z" fill="#1c171b"></path></g>
+<path d="M390 494H500Q520 494 522 512L534 604H556V620H512L494 528H390Z" fill="#1b171c"></path>
+<rect width="1280" height="720" fill="#000000" opacity="{{v.black}}"></rect>
+</g>
+</svg>
+<sc-if value="{{title}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: #0f0d11"></div>
+<div ref="{{stageRef}}" style="position: absolute; inset: 0; margin: auto; width: min(100%, calc(100cqh * 16 / 9)); aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden; background: #000000; outline: 1px solid #4a4353">
+<sc-if value="{{guideX}}" hint-placeholder-val="{{ false }}"><i aria-hidden="true" style="position: absolute; left: 50%; top: 0; width: 1px; height: 100%; background: #c9b8ff"></i></sc-if>
+<sc-for list="{{title}}" as="x" hint-placeholder-count="3"><button onPointerDown="{{x.grab}}" onPointerMove="{{x.move}}" onPointerUp="{{x.release}}" onKeyDown="{{x.key}}" aria-label="{{x.aria}}" style="position: absolute; left: {{x.left}}; top: {{x.top}}; transform: translate({{x.shift}}, -50%); padding: 0.4cqw 0.8cqw; border: 1px dashed {{x.ring}}; background: transparent; color: {{x.color}}; font-family: {{x.font}}; font-size: {{x.fs}}; line-height: 1.3; text-align: {{x.align}}; white-space: pre; cursor: move; touch-action: none">{{x.text}}</button></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{fadeNow}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 16px; top: 16px; padding: 6px 14px; border-radius: 999px; background: #f5f1f7; color: #1f1636; font-size: 14px; font-weight: 500">{{fadeNow}}</span></sc-if>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 18px">
+<div style="min-width: 190px; font-size: 15px; color: #b8afc0"><span style="font-size: 25px; font-weight: 700; color: #f5f1f7">{{now}}</span> {{total}}</div>
+<div style="display: flex; align-items: center; gap: 4px">
+<button onClick="{{b5}}" aria-label="5초 뒤로" style="width: 46px; height: 46px; padding: 0; border: 0; border-radius: 999px; background: transparent"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: auto"><path d="M12 5a8 8 0 1 1-7.700 5.800M12 5L8.500 2M12 5L8.500 8"></path><path d="M13.700 10.600h-3l-.3 2.300q3.400-.6 3.400 1.600 0 2-3.600 1.500" stroke-width="1.500"></path></svg></button>
+<button onClick="{{bf}}" aria-label="이전 프레임" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M4 3h3v14H4zM17 3v14L8 10z"></path></svg></button>
+<button onClick="{{toggle}}" aria-label="{{playLabel}}" style="width: 60px; height: 60px; margin: 0 6px; padding: 0; border: 0; border-radius: 50%; background: #f5f1f7; color: #1f1636"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 20 20" fill="currentColor" style="display: block; margin: auto"><path d="{{playIcon}}"></path></svg></button>
+<button onClick="{{ff}}" aria-label="다음 프레임" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M13 3h3v14h-3zM3 3v14l9-7z"></path></svg></button>
+<button onClick="{{f5}}" aria-label="5초 앞으로" style="width: 46px; height: 46px; padding: 0; border: 0; border-radius: 999px; background: transparent"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: auto"><path d="M12 5a8 8 0 1 0 7.700 5.800M12 5l3.500-3M12 5l3.500 3"></path><path d="M13.700 10.600h-3l-.3 2.300q3.400-.6 3.400 1.600 0 2-3.600 1.500" stroke-width="1.500"></path></svg></button>
+</div>
+<div style="display: flex; gap: 8px">
+<button onClick="{{markIn}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: {{inBg}}; color: {{inInk}}; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M9 4H5v16h4M10 12h9"></path></svg>시작 표시</button>
+<button onClick="{{markOut}}" disabled="{{noPending}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: {{outBg}}; color: {{outInk}}; font-weight: 600">종료 표시<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M15 4h4v16h-4M14 12H5"></path></svg></button>
+</div>
+</div>
+</section>
+<section aria-label="타임라인" style="border-radius: 22px; background: #221e27; padding: 8px 18px 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 44px">
+<span style="color: #b8afc0; font-size: 14px; word-break: keep-all">{{hint}}</span>
+<label style="display: flex; align-items: center; gap: 10px; font-size: 14px">타임라인 확대<input type="range" min="1" max="20" step="0.5" value="{{zoom}}" onChange="{{setZoom}}" style="width: 160px; height: 44px"></label>
+</div>
+<div ref="{{scrollRef}}" style="overflow-x: auto; overflow-y: hidden">
+<div ref="{{laneRef}}" style="position: relative; width: {{zoomW}}; height: 170px">
+<sc-for list="{{ticks}}" as="k" hint-placeholder-count="7"><span style="position: absolute; top: 0; left: {{k.x}}; height: 22px; padding-left: 5px; border-left: 1px solid #5b5264; font-size: 13px; color: #b8afc0">{{k.t}}</span></sc-for>
+<div aria-hidden="true" style="position: absolute; top: 24px; left: 0; right: 0; height: 58px; display: flex; gap: 1px; overflow: hidden; border-radius: 14px">
+<sc-for list="{{thumbs}}" as="s" hint-placeholder-count="16"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" style="flex: 1 1 0; min-width: 0; height: 58px; display: block"><rect width="160" height="90" fill="{{s.cur}}"></rect><path d="M66 0H92L142 74H22Z" fill="{{s.beam}}" opacity=".34"></path><rect y="70" width="160" height="20" fill="{{s.floor}}"></rect><path d="M66 56H118V49H114Q112 34 78 28L72 49H66ZM72 56h4v18h-4zM108 56h4v18h-4zM51 45q5-4 8 2l8 5v3h-8v5h4v14h-4V63H49Z" fill="#141114"></path><circle cx="56" cy="39" r="4.500" fill="#141114"></circle></svg></sc-for>
+</div>
+<svg aria-hidden="true" viewBox="0 0 1000 40" preserveAspectRatio="none" style="position: absolute; top: 84px; left: 0; width: 100%; height: 30px; display: block"><path d="{{wave}}" fill="#9d8fae"></path></svg>
+<div style="position: absolute; top: 0; left: 0; right: 0; height: 114px; overflow: hidden"><input type="range" aria-label="재생 위치" min="0" max="1792" step="0.1" value="{{t}}" onChange="{{seek}}" style="position: absolute; top: 0; left: -8px; width: calc(100% + 16px); height: 114px; margin: 0; opacity: 0; cursor: pointer"></div>
+<div style="position: absolute; top: 118px; left: 0; right: 0; height: 48px; border-radius: 16px; background: #17141a"></div>
+<sc-if value="{{pend}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; top: 118px; left: {{pend.x}}; width: {{pend.w}}; min-width: 3px; height: 48px; border-radius: 14px; background: #ff7a6b; opacity: .75"></div></sc-if>
+<sc-for list="{{clips}}" as="c" hint-placeholder-count="3">
+<div style="position: absolute; top: 118px; left: {{c.x}}; width: {{c.w}}; height: 48px; box-sizing: border-box; overflow: hidden; border-radius: 14px; background: {{c.laneBg}}; color: {{c.laneInk}}; box-shadow: inset 0 0 0 2px {{c.edge}}">
+<button onClick="{{c.pick}}" style="position: absolute; inset: 0; width: 100%; padding: 0 18px; border: 0; background: transparent; text-align: left; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><sc-if value="{{c.ti}}" hint-placeholder-val="{{ true }}"><span style="display: inline-block; width: 20px; margin-right: 6px; border-radius: 6px; line-height: 20px; text-align: center; background: #17141a; color: #f5f1f7; font-size: 13px" title="제목 화면 있음">T</span></sc-if>{{c.n}} {{c.name}}</button>
+<sc-if value="{{c.fi}}" hint-placeholder-val="{{ true }}"><i aria-hidden="true" style="position: absolute; left: 0; top: 0; width: {{c.fw}}; min-width: 24px; height: 48px; background: #17141a; opacity: .38; clip-path: polygon(0 0, 100% 0, 0 100%); pointer-events: none"></i></sc-if>
+<sc-if value="{{c.fo}}" hint-placeholder-val="{{ true }}"><i aria-hidden="true" style="position: absolute; right: 0; top: 0; width: {{c.fw}}; min-width: 24px; height: 48px; background: #17141a; opacity: .38; clip-path: polygon(0 0, 100% 0, 100% 100%); pointer-events: none"></i></sc-if>
+<button aria-label="시작 지점 옮기기" onPointerDown="{{c.grabS}}" onPointerMove="{{c.move}}" onPointerUp="{{c.drop}}" onKeyDown="{{c.keyS}}" style="position: absolute; left: 0; top: 0; width: 14px; height: 48px; padding: 0; border: 0; background: transparent; cursor: ew-resize; touch-action: none"><span style="display: block; width: 4px; height: 20px; margin-left: 7px; border-radius: 2px; background: {{c.grip}}"></span></button>
+<button aria-label="종료 지점 옮기기" onPointerDown="{{c.grabE}}" onPointerMove="{{c.move}}" onPointerUp="{{c.drop}}" onKeyDown="{{c.keyE}}" style="position: absolute; right: 0; top: 0; width: 14px; height: 48px; padding: 0; border: 0; background: transparent; cursor: ew-resize; touch-action: none"><span style="display: block; width: 4px; height: 20px; margin-left: 3px; border-radius: 2px; background: {{c.grip}}"></span></button>
+</div>
+</sc-for>
+<div aria-hidden="true" style="position: absolute; top: 0; left: {{headX}}; width: 2px; height: 170px; margin-left: -1px; border-radius: 1px; background: #ff7a6b; pointer-events: none"><span style="position: absolute; top: 0; left: -6px; width: 14px; height: 20px; border-radius: 5px 5px 7px 7px; background: #ff7a6b"></span></div>
+</div>
+</div>
+</section>
+</div>
+
+<aside aria-label="나눌 구간" style="flex: 1 1 392px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: #221e27">
+<sc-if value="{{listing}}" hint-placeholder-val="{{ true }}">
+<h2 style="margin: 0; padding: 18px 20px 12px; font-size: 20px; font-weight: 700">나눌 구간 {{count}}개</h2>
+<sc-if value="{{noClips}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 4px 18px; color: #b8afc0; word-break: keep-all">재생하다가 원하는 곳에서 시작 표시, 끝나는 곳에서 종료 표시를 누르면 구간이 생깁니다.</p></sc-if>
+<div style="flex: 1 1 0; min-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 10px 12px">
+<sc-for list="{{clips}}" as="c" hint-placeholder-count="3">
+<div style="flex: none; border-radius: 18px; background: {{c.bg}}">
+<button onClick="{{c.pick}}" aria-pressed="{{c.sel}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 0; border-radius: 18px; background: transparent; text-align: left">
+<span style="flex: none; width: 40px; height: 40px; border-radius: 13px; background: {{c.hue}}; color: #1f1636; font-size: 17px; font-weight: 700; line-height: 40px; text-align: center">{{c.n}}</span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.name}}</span><span style="display: block; color: #b8afc0; font-size: 14px">{{c.range}}{{c.tnote}}</span></span>
+<span style="flex: none; font-size: 14px">{{c.dur}}</span>
+</button>
+<sc-if value="{{c.sel}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 2px 14px 14px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #b8afc0">이름<input value="{{c.name}}" onChange="{{c.rename}}" style="box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; border: 1px solid #766c80; border-radius: 12px; background: #17141a; color: #f5f1f7; font-size: 16px"></label>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button onClick="{{c.setS}}" style="min-height: 44px; padding: 4px 6px; border: 0; border-radius: 999px; background: #38323f; font-size: 14px">시작을 현재 위치로</button>
+<button onClick="{{c.setE}}" style="min-height: 44px; padding: 4px 6px; border: 0; border-radius: 999px; background: #38323f; font-size: 14px">종료를 현재 위치로</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px">
+<label style="display: flex; align-items: center; gap: 7px; min-height: 44px"><input type="checkbox" checked="{{c.ti}}" onChange="{{c.tti}}" style="margin: 0">앞에 제목 화면</label>
+<sc-if value="{{c.ti}}" hint-placeholder-val="{{ true }}"><button onClick="{{c.edit}}" style="height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: #38323f; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 8px;"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5 19l1-4L16.500 4.500l3 3L9 18Z"></path></svg>제목 편집</button></sc-if>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px">
+<label style="display: flex; align-items: center; gap: 7px; min-height: 44px"><input type="checkbox" checked="{{c.fi}}" onChange="{{c.tfi}}" style="margin: 0">페이드 인</label>
+<label style="display: flex; align-items: center; gap: 7px; min-height: 44px"><input type="checkbox" checked="{{c.fo}}" onChange="{{c.tfo}}" style="margin: 0">페이드 아웃</label>
+<select aria-label="페이드 길이" value="{{c.len}}" onChange="{{c.setLen}}" style="height: 44px; padding: 0 8px; border: 1px solid #766c80; border-radius: 12px; background: #17141a"><option value="0.5">0.5초</option><option value="1">1초</option><option value="2">2초</option><option value="3">3초</option></select>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; margin: 0 -6px">
+<button onClick="{{c.play}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 44px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: #cdbeff; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 5.500v13L18.500 12Z"></path></svg>재생</button>
+<button onClick="{{c.fadeAll}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 44px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: #cdbeff; font-weight: 600">페이드 모두 적용</button>
+<button onClick="{{c.del}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 44px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: #ff9d8f; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7"></path></svg>삭제</button>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ed}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; padding: 14px 14px 8px 8px">
+<button onClick="{{ed.back}}" aria-label="구간 목록으로 돌아가기" style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" style="display: block; margin: auto"><path d="M12.500 4L6.500 10l6 6"></path></svg></button>
+<div style="flex: 1; min-width: 0"><h2 style="margin: 0; font-size: 20px; font-weight: 700">제목 화면</h2><span style="display: block; font-size: 14px; color: #b8afc0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ed.clip}}</span></div>
+<select aria-label="제목 화면 길이" value="{{ed.sec}}" onChange="{{ed.setSec}}" style="flex: none; height: 44px; padding: 0 8px; box-sizing: border-box; border: 1px solid #766c80; border-radius: 12px; background: #17141a; color: #f5f1f7"><option value="3">3초 표시</option><option value="5">5초 표시</option><option value="7">7초 표시</option><option value="10">10초 표시</option></select>
+</div>
+<div style="flex: 1 1 0; min-height: 500px; overflow-y: auto; box-sizing: border-box; padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ed.items}}" as="x" hint-placeholder-count="3"><sc-if value="{{x.sel}}" hint-placeholder-val="{{ false }}"><textarea aria-label="글자 내용" rows="2" value="{{x.text}}" onChange="{{x.setText}}" style="flex: none; display: block; width: 100%; height: 72px; padding: 11px 14px; box-sizing: border-box; border: 2px solid #c9b8ff; border-radius: 14px; background: #17141a; color: #f5f1f7; font: inherit; font-size: 16px; resize: vertical"></textarea></sc-if><sc-if value="{{x.other}}" hint-placeholder-val="{{ true }}"><button onClick="{{x.pick}}" style="flex: none; width: 100%; height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: #2e2934; text-align: left; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{x.label}}</button></sc-if></sc-for>
+<div style="display: flex; justify-content: space-between; margin: 0 -10px"><button onClick="{{ed.add}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 44px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: #cdbeff; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 5v14M5 12h14"></path></svg>글자 추가</button><sc-if value="{{it}}" hint-placeholder-val="{{ true }}"><button onClick="{{it.del}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 44px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: #ff9d8f; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7"></path></svg>글자 삭제</button></sc-if></div>
+</div>
+<sc-if value="{{it}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #b8afc0">글꼴<select value="{{it.font}}" onChange="{{it.setFont}}" style="width: 100%; height: 44px; padding: 0 8px; box-sizing: border-box; border: 1px solid #766c80; border-radius: 12px; background: #17141a; color: #f5f1f7"><option value="myeongjo">나눔명조</option><option value="batang">고운바탕</option><option value="gothic">고딕</option><option value="black">검은고딕</option><option value="pen">손글씨</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #b8afc0"><span>크기 {{it.size}}</span><input type="range" min="20" max="160" step="2" value="{{it.size}}" onChange="{{it.setSize}}" style="width: 100%; height: 44px; margin: 0"></label>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px"><sc-for list="{{it.colors}}" as="k" hint-placeholder-count="4"><button onClick="{{k.pick}}" aria-label="{{k.name}}" aria-pressed="{{k.on}}" style="width: 44px; height: 44px; padding: 5px; border: 2px solid {{k.ring}}; border-radius: 50%; background: transparent"><span style="display: block; width: 30px; height: 30px; box-sizing: border-box; border: 0; border-radius: 50%; background: {{k.hex}}"></span></button></sc-for>
+<label style="display: flex; align-items: center; gap: 6px; margin-left: 4px; font-size: 14px"><input type="color" value="{{it.color}}" onChange="{{it.setColor}}" style="width: 44px; height: 44px; padding: 6px; border: 1px solid #766c80; border-radius: 14px; background: #17141a">다른 색</label></div>
+</sc-if>
+<div style="display: flex; gap: 14px; align-items: flex-start">
+<div role="group" aria-label="글자 전체 위치" style="flex: none; display: grid; grid-template-columns: repeat(3, 46px); gap: 4px; padding: 6px; border-radius: 18px; background: #17141a">
+<sc-for list="{{ed.spots}}" as="k" hint-placeholder-count="9"><button onClick="{{k.pick}}" aria-label="{{k.name}}" style="width: 46px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: {{k.bg}}"></button></sc-for>
+</div>
+<p style="flex: 1; min-width: 0; margin: 0; font-size: 14px; color: #b8afc0; word-break: keep-all">칸을 누르면 글자 전체가 이동합니다. 하나만 옮기려면 화면에서 직접 끌어 주세요.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<button onClick="{{ed.play}}" style="height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: #38323f; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 8px;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 5.500v13L18.500 12Z"></path></svg>미리보기</button>
+<button onClick="{{ed.all}}" style="height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: #38323f; font-weight: 500">다른 제목에 모양 적용</button>
+</div>
+</div>
+</sc-if>
+</aside>
+</main>
+
+
+</sc-if>
+
+<sc-if value="{{dlg}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15,13,17,.78)">
+<div role="dialog" aria-modal="true" aria-label="구간 저장" style="width: 100%; max-width: 900px; max-height: 100%; overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; padding: 30px; border-radius: 28px; background: #26212c; box-shadow: 0 18px 60px rgba(0,0,0,.35)">
+<h2 style="margin: 0; font-size: 28px; line-height: 1.25; font-weight: 700">{{dlgTitle}}</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px">
+<label style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #b8afc0">저장 위치<input value="{{folder}}" onChange="{{setFolder}}" disabled="{{busy}}" style="box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; border: 1px solid #766c80; border-radius: 12px; background: #17141a; color: #f5f1f7; font-size: 16px"></label>
+<button onClick="{{browse}}" disabled="{{busy}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #38323f; font-weight: 500">찾아보기</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 14px; border-radius: 18px; background: #322c39">
+<input type="checkbox" aria-label="{{r.checkLabel}}" checked="{{r.on}}" onChange="{{r.toggle}}" disabled="{{busy}}" style="flex: none; margin: 0">
+<svg aria-hidden="true" viewBox="0 0 160 90" style="flex: none; width: 96px; height: 54px; display: block; border-radius: 12px"><rect width="160" height="90" fill="{{r.s.cur}}"></rect><path d="M66 0H92L142 74H22Z" fill="{{r.s.beam}}" opacity=".34"></path><rect y="70" width="160" height="20" fill="{{r.s.floor}}"></rect><path d="M66 56H118V49H114Q112 34 78 28L72 49H66ZM72 56h4v18h-4zM108 56h4v18h-4zM51 45q5-4 8 2l8 5v3h-8v5h4v14h-4V63H49Z" fill="#141114"></path><circle cx="56" cy="39" r="4.500" fill="#141114"></circle></svg>
+<div style="flex: 1 1 240px; min-width: 0; display: flex; align-items: center; gap: 6px"><input aria-label="파일 이름" value="{{r.name}}" onChange="{{r.rename}}" disabled="{{busy}}" style="box-sizing: border-box; flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid {{r.border}}; border-radius: 12px; background: #17141a; color: #f5f1f7; font-size: 16px"><span style="color: #b8afc0">.mp4</span></div>
+<div style="flex: 0 0 120px; font-size: 14px; color: #b8afc0">{{r.dur}}<br>{{r.size}}</div>
+<sc-if value="{{editing}}" hint-placeholder-val="{{ true }}"><button onClick="{{r.own}}" style="flex: none; height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: #cdbeff; font-weight: 600">{{r.ownLabel}}</button></sc-if>
+<sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><div style="flex: 0 0 130px; font-size: 14px"><div style="height: 8px; border-radius: 4px; background: #17141a; overflow: hidden"><div style="width: {{r.pct}}; height: 8px; border-radius: 4px; background: {{r.hue}}"></div></div>{{r.status}}</div></sc-if>
+<sc-if value="{{r.hasDir}}" hint-placeholder-val="{{ false }}"><label style="flex: 1 1 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-left: 34px; font-size: 14px; color: #b8afc0">이 파일만 저장할 위치<input value="{{r.dir}}" onChange="{{r.setDir}}" disabled="{{busy}}" style="box-sizing: border-box; flex: 1 1 220px; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #766c80; border-radius: 12px; background: #17141a; color: #f5f1f7; font-size: 16px"></label></sc-if>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; color: #b8afc0; font-size: 15px; word-break: keep-all">{{saveNote}}</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px">
+<button onClick="{{closeSave}}" style="height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: #38323f; font-weight: 500">{{closeLabel}}</button>
+<sc-if value="{{editing}}" hint-placeholder-val="{{ true }}"><button onClick="{{save}}" disabled="{{cantSave}}" style="height: 48px; padding: 0 28px; border: 0; border-radius: 999px; background: #c9b8ff; color: #1f1636; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"></path></svg><span>{{onCount}}개 저장</span></button></sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}"><button onClick="{{browse}}" style="height: 48px; padding: 0 28px; border: 0; border-radius: 999px; background: #c9b8ff; color: #1f1636; font-size: 16px; font-weight: 600">폴더 열기</button></sc-if>
+</div>
+</div>
+</div>
+</sc-if>
+
+<div role="status" style="position: absolute; z-index: 9; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: 90%"><sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div style="padding: 14px 22px; border-radius: 999px; background: #f5f1f7; color: #1f1636; word-break: keep-all">{{toast}}</div></sc-if></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":null,"default":"edit"},"$preview":{"width":1440,"height":900}}'>
+const D = 1792, GB = 11.2;
+const two = (n) => String(n).padStart(2, '0');
+const fmt = (s) => { const x = Math.round(s * 10); return two(Math.floor(x / 600)) + ':' + two(Math.floor(x / 10) % 60) + '.' + (x % 10); };
+const mmss = (s) => { s = Math.round(s); return Math.floor(s / 60) + ':' + two(s % 60); };
+const dur = (s) => { s = Math.round(s); return (s >= 60 ? Math.floor(s / 60) + '분 ' : '') + (s % 60) + '초'; };
+const pc = (s) => (s / D * 100) + '%';
+const mix = (list, p) => { const i = Math.min(list.length - 2, Math.floor(p * (list.length - 1))), f = p * (list.length - 1) - i; return 'rgb(' + list[i].map((a, k) => Math.round(a + (list[i + 1][k] - a) * f)).join(',') + ')'; };
+const look = (t) => { const p = t / D; return { cur: mix([[128, 34, 44], [38, 70, 112], [128, 66, 34]], p), cur2: mix([[70, 16, 26], [18, 34, 62], [70, 32, 18]], p), beam: mix([[255, 226, 178], [204, 226, 255], [255, 206, 132]], p), floor: mix([[150, 92, 54], [92, 84, 92], [160, 88, 42]], p) }; };
+const FONTS = { myeongjo: "'Nanum Myeongjo', Batang, serif", batang: "'Gowun Batang', Batang, serif", gothic: "'Gothic A1', 'Malgun Gothic', sans-serif", black: "'Black Han Sans', 'Malgun Gothic', sans-serif", pen: "'Nanum Pen Script', cursive" };
+const HUES = [['#ffb48c', '#5c3a2b'], ['#93cbff', '#2c4a66'], ['#ff9fc4', '#5e3049'], ['#93dcc8', '#2a5247'], ['#f2d98a', '#574a24']];
+const hueOf = (id) => HUES[(id - 1) % HUES.length];
+const COLORS = [['흰색', '#ffffff'], ['연한 회색', '#b9bcc2'], ['금색', '#e8c77a'], ['하늘색', '#9cc7f0']];
+const line = (text, size, y, color, font) => ({ text, size, y, x: 50, align: 'center', color: color ?? '#ffffff', font: font ?? 'myeongjo' });
+const titleOf = (a, b, c) => [line(a, 84, 40), line(b, 42, 55, '#e8c77a'), line(c, 28, 65, '#b9bcc2')];
+const thumbs = Array.from({ length: 16 }, (_, i) => look((i + 0.5) / 16 * D));
+const wave = (() => { let a = 'M0 20', b = ''; for (let i = 0; i <= 250; i++) { const h = 3 + 15 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.071 + 1) * Math.cos(i * 0.37)); a += 'L' + i * 4 + ' ' + (20 - h).toFixed(1); b = 'L' + i * 4 + ' ' + (20 + h).toFixed(1) + b; } return a + b + 'Z'; })();
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: null, dlg: null, t: 700, playing: false, until: null, zoom: 1, sel: 2, pending: null, past: [], toast: '', prog: null, folder: 'D:\\캠코더\\송년 연주회', next: 4,
+      ed: null, item: 0, tp: null, guideX: false,
+      clips: [
+        { id: 1, name: '쇼팽 녹턴 2번', s: 72, e: 340, fi: true, fo: true, len: 1, on: true, dir: null, ti: true, sec: 5, lines: titleOf('녹턴 2번 내림마장조', '프레데리크 쇼팽', '작품번호 9-2') },
+        { id: 2, name: '드뷔시 달빛', s: 485, e: 790, fi: true, fo: true, len: 2, on: true, dir: null, ti: true, sec: 5, lines: titleOf('달빛', '클로드 드뷔시', '베르가마스크 모음곡 중 제3곡') },
+        { id: 3, name: '리스트 라 캄파넬라', s: 1290, e: 1585, fi: true, fo: true, len: 1, on: true, dir: null, ti: false, sec: 5, lines: titleOf('라 캄파넬라', '프란츠 리스트', '파가니니 대연습곡 제3번') }] };
+    if (props.screen === 'title') this.state.ed = 2;
+    this.stage = null; this.drag = null; this.stageRef = (el) => { this.stage = el; };
+    this.lane = null; this.scroller = null; this.grab = null;
+    this.laneRef = (el) => { this.lane = el; }; this.scrollRef = (el) => { this.scroller = el; };
+  }
+  componentDidMount() { this.timer = setInterval(() => this.tick(), 100); }
+  componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.tt); }
+  componentDidUpdate(_, old) { if (old && old.zoom !== this.state.zoom && this.scroller && this.lane) this.scroller.scrollLeft = this.state.t / D * this.lane.offsetWidth - this.scroller.clientWidth / 2; }
+  tick() {
+    const s = this.state;
+    if (s.playing && s.tp != null) { const c = s.clips.find((x) => x.s === s.t), n = s.tp + 0.1; this.setState({ tp: c && n < c.sec ? n : null }); }
+    else if (s.playing) { const end = s.until ?? D, t = Math.min(end, s.t + 0.1); this.setState({ t, playing: t < end, until: t < end ? s.until : null }); }
+    if (s.prog != null) { const n = s.clips.filter((c) => c.on).length; if (s.prog < n) this.setState({ prog: Math.min(n, s.prog + 0.05) }); }
+  }
+  say(toast) { this.setState({ toast }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 3500); }
+  go(t) { this.setState({ t: Math.max(0, Math.min(D, t)), until: null, tp: null, ed: null }); }
+  commit(clips, more) { this.setState((s) => ({ past: [...s.past.slice(-29), s.clips], clips, ...more })); }
+  patch(id, o, quiet) { const f = (cs) => cs.map((c) => (c.id === id ? { ...c, ...o } : c)); quiet ? this.setState((s) => ({ clips: f(s.clips) })) : this.commit(f(this.state.clips)); }
+  bound(id, side, t) {
+    const cs = this.state.clips, c = cs.find((x) => x.id === id);
+    if (side === 's') return { s: Math.max(0, ...cs.filter((x) => x.e <= c.s).map((x) => x.e), Math.min(c.e - 1, t)) };
+    return { e: Math.min(D, ...cs.filter((x) => x.s >= c.e).map((x) => x.s), Math.max(c.s + 1, t)) };
+  }
+  markOut() {
+    const s = this.state, a = s.pending, b = s.t;
+    if (b - a < 1) return this.say('종료 지점은 시작 지점보다 1초 이상 뒤에 표시해 주세요.');
+    if (s.clips.some((c) => a < c.e && b > c.s)) return this.say('다른 구간과 겹칩니다. 겹치지 않는 곳에 표시해 주세요.');
+    this.commit([...s.clips, { id: s.next, name: '구간 ' + s.next, s: a, e: b, fi: true, fo: true, len: 1, on: true, dir: null, ti: false, sec: 5, lines: titleOf('제목', '작곡자', '곡 정보') }].sort((x, y) => x.s - y.s), { pending: null, ed: null, sel: s.next, next: s.next + 1 });
+  }
+  playClip(c) { this.setState({ t: c.s, playing: true, until: c.e, tp: c.ti ? 0 : null, sel: c.id }); }
+  setLine(id, i, o, quiet) { const c = this.state.clips.find((x) => x.id === id); this.patch(id, { lines: c.lines.map((x, k) => (k === i ? { ...x, ...o } : x)) }, quiet); }
+  place(c, col, row) {
+    const half = (x) => x.size * 1.3 * x.text.split('\n').length / 14.4, a = Math.min(...c.lines.map((x) => x.y - half(x))), b = Math.max(...c.lines.map((x) => x.y + half(x)));
+    const d = row === 0 ? 8 - a : row === 2 ? 92 - b : 50 - (a + b) / 2;
+    this.patch(c.id, { lines: c.lines.map((x) => ({ ...x, y: x.y + d, x: [7, 50, 93][col], align: ['left', 'center', 'right'][col] })) });
+  }
+  renderVals() {
+    const s = this.state, screen = this.props.screen ?? 'edit', cur = s.screen ?? (screen === 'start' ? 'start' : 'edit'), dlg = s.dlg ?? screen === 'save', t = s.t;
+    const v = look(t);
+    v.sway = 'rotate(' + (1.6 * Math.sin(t * 1.3)).toFixed(2) + ' 412 504)';
+    v.black = 0; let fadeNow = '';
+    for (const c of s.clips) if (t >= c.s && t <= c.e) {
+      if (c.fi && t - c.s < c.len) { v.black = 1 - (t - c.s) / c.len; fadeNow = '페이드 인'; }
+      else if (c.fo && c.e - t < c.len) { v.black = 1 - (c.e - t) / c.len; fadeNow = '페이드 아웃'; }
+    }
+    const ec = s.ed != null ? s.clips.find((c) => c.id === s.ed) : null, tc = s.tp != null ? s.clips.find((c) => c.s === t) : ec && !s.playing ? ec : null;
+    const item = Math.min(s.item, ec ? ec.lines.length - 1 : 0), live = ec && !s.playing && tc === ec;
+    const title = tc ? tc.lines.map((x, i) => ({ ...x, font: FONTS[x.font], left: x.x + '%', top: x.y + '%', fs: x.size / 12.8 + 'cqw', shift: { left: '0%', center: '-50%', right: '-100%' }[x.align], ring: live && i === item ? '#c9b8ff' : 'transparent', aria: x.text + ' 위치 옮기기',
+      grab: (e) => { if (!live) return; e.currentTarget.setPointerCapture(e.pointerId); this.drag = { i, px: e.clientX, py: e.clientY, x: x.x, y: x.y }; this.setState((o) => ({ item: i, past: [...o.past.slice(-29), o.clips] })); },
+      move: (e) => { const g = this.drag; if (!g || !this.stage) return; const r = this.stage.getBoundingClientRect(); let nx = Math.max(2, Math.min(98, g.x + (e.clientX - g.px) / r.width * 100)); const ny = Math.max(4, Math.min(96, g.y + (e.clientY - g.py) / r.height * 100)), snap = x.align === 'center' && Math.abs(nx - 50) < 1.5; if (snap) nx = 50; this.setLine(tc.id, g.i, { x: nx, y: ny }, true); this.setState({ guideX: snap }); },
+      release: () => { this.drag = null; this.setState({ guideX: false }); },
+      key: (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (live && d) { e.preventDefault(); this.setState({ item: i }); this.setLine(tc.id, i, { x: Math.max(2, Math.min(98, x.x + d[0])), y: Math.max(4, Math.min(96, x.y + d[1])) }); } } })) : null;
+    const cl = ec && ec.lines[item], set = (o, q) => this.setLine(ec.id, item, o, q);
+    const ed = ec ? { clip: ec.name, sec: String(ec.sec), setSec: (e) => this.patch(ec.id, { sec: +e.target.value }), back: () => this.setState({ ed: null, tp: null, playing: false }), play: () => this.playClip(ec),
+      items: ec.lines.map((x, i) => ({ sel: i === item, label: x.text.replace(/\n/g, ' ') || '(빈 글자)', text: x.text, other: i !== item, setText: (e) => this.setLine(ec.id, i, { text: e.target.value }, true), pick: () => this.setState({ item: i }) })),
+      add: () => { this.patch(ec.id, { lines: [...ec.lines, { ...line('새 글자', 36, Math.min(92, Math.max(40, ...ec.lines.map((x) => x.y)) + 11)), ...(cl ? { x: cl.x, align: cl.align, font: cl.font } : {}) }] }); this.setState({ item: ec.lines.length }); },
+      all: () => { this.commit(s.clips.map((c) => (c.ti && c.id !== ec.id ? { ...c, sec: ec.sec, lines: c.lines.map((x, i) => (ec.lines[i] ? { ...ec.lines[i], text: x.text } : x)) } : c))); this.say('제목 화면을 켠 다른 구간에 같은 모양을 적용했습니다. 글자 내용은 그대로입니다.'); },
+      spots: ['위', '가운데', '아래'].flatMap((a, row) => ['왼쪽', '가운데', '오른쪽'].map((b, col) => { const on = ec.lines.length && ec.lines.every((x) => x.align === ['left', 'center', 'right'][col]) && Math.min(2, Math.floor(ec.lines.reduce((q, x) => q + x.y, 0) / ec.lines.length / 33.4)) === row; return { name: a + ' ' + b, bg: on ? '#c9b8ff' : '#453d4e', pick: () => ec.lines.length && this.place(ec, col, row) }; })) } : null;
+    const it = cl ? { ...cl, setFont: (e) => set({ font: e.target.value }), setSize: (e) => set({ size: +e.target.value }, true), setColor: (e) => set({ color: e.target.value }, true),
+      colors: COLORS.map(([name, hex]) => ({ name, hex, on: cl.color === hex, ring: cl.color === hex ? '#c9b8ff' : 'transparent', pick: () => set({ color: hex }) })), del: () => { this.patch(ec.id, { lines: ec.lines.filter((_, k) => k !== item) }); this.setState({ item: 0 }); } } : null;
+    const pending = s.pending != null, on = s.clips.filter((c) => c.on), names = on.map((c) => (c.dir ?? s.folder) + '\\' + c.name.trim().toLowerCase());
+    const bad = (c) => c.on && (!c.name.trim() || /[\\/:*?"<>|]/.test(c.name) || names.filter((n) => n === (c.dir ?? s.folder) + '\\' + c.name.trim().toLowerCase()).length > 1);
+    const anyBad = s.clips.some(bad), done = s.prog != null && s.prog >= on.length, busy = s.prog != null;
+    const step = s.zoom >= 10 ? 30 : s.zoom >= 4 ? 60 : 300;
+    const key = (id, side) => (e) => { const d = e.key === 'ArrowLeft' ? -0.1 : e.key === 'ArrowRight' ? 0.1 : 0; if (d) { e.preventDefault(); const c = s.clips.find((x) => x.id === id); this.patch(id, this.bound(id, side, c[side] + d)); } };
+    const grab = (id, side) => (e) => { e.currentTarget.setPointerCapture(e.pointerId); this.grab = { id, side }; this.setState((o) => ({ past: [...o.past.slice(-29), o.clips], sel: id, playing: false, ed: null, tp: null })); };
+    const move = (e) => { if (!this.grab || !this.lane) return; const r = this.lane.getBoundingClientRect(), p = this.bound(this.grab.id, this.grab.side, Math.max(0, Math.min(D, (e.clientX - r.left) / r.width * D))); this.patch(this.grab.id, p, true); this.setState({ t: p.s ?? p.e }); };
+    const clips = s.clips.map((c, i) => { const sel = c.id === s.sel; return { ...c, n: i + 1, sel, len: String(c.len), x: pc(c.s), w: pc(c.e - c.s), fw: c.len / (c.e - c.s) * 100 + '%', range: fmt(c.s) + ' ~ ' + fmt(c.e), dur: dur(c.e - c.s + (c.ti ? c.sec : 0)), tnote: c.ti ? ', 제목 ' + c.sec + '초' : '',
+      tti: () => { this.patch(c.id, { ti: !c.ti }); if (!c.ti) this.setState({ ed: c.id, item: 0, playing: false, tp: null }); }, edit: () => this.setState({ ed: c.id, item: 0, playing: false, tp: null }),
+      bg: sel ? '#322c39' : 'transparent', hue: hueOf(c.id)[0], laneBg: hueOf(c.id)[sel ? 0 : 1], laneInk: sel ? '#1f1636' : '#f5f1f7', edge: sel ? '#f5f1f7' : 'transparent', grip: sel ? '#1f1636' : hueOf(c.id)[0],
+      pick: () => this.setState({ sel: c.id, item: 0, ed: s.ed != null && c.ti ? c.id : null }), rename: (e) => this.patch(c.id, { name: e.target.value }, true),
+      setS: () => (t < c.e - 1 ? this.patch(c.id, this.bound(c.id, 's', t)) : this.say('시작 지점은 종료 지점보다 앞에 있어야 합니다.')),
+      setE: () => (t > c.s + 1 ? this.patch(c.id, this.bound(c.id, 'e', t)) : this.say('종료 지점은 시작 지점보다 뒤에 있어야 합니다.')),
+      tfi: () => this.patch(c.id, { fi: !c.fi }), tfo: () => this.patch(c.id, { fo: !c.fo }), setLen: (e) => this.patch(c.id, { len: +e.target.value }),
+      play: () => this.playClip(c), del: () => this.commit(s.clips.filter((x) => x.id !== c.id)),
+      fadeAll: () => { this.commit(s.clips.map((x) => ({ ...x, fi: c.fi, fo: c.fo, len: c.len }))); this.say('모든 구간에 같은 페이드를 적용했습니다.'); },
+      grabS: grab(c.id, 's'), grabE: grab(c.id, 'e'), move, drop: () => { this.grab = null; }, keyS: key(c.id, 's'), keyE: key(c.id, 'e') }; });
+    const rows = s.clips.map((c) => { const k = on.indexOf(c), p = busy && k >= 0 ? Math.max(0, Math.min(1, s.prog - k)) : 0, mb = (c.e - c.s) / D * GB; return { name: c.name, on: c.on, s: look((c.s + c.e) / 2), dur: dur(c.e - c.s + (c.ti ? c.sec : 0)), size: '약 ' + mb.toFixed(1) + 'GB', hue: hueOf(c.id)[0], border: bad(c) ? '#ff7a6b' : '#766c80', checkLabel: c.name + ' 저장하기',
+      toggle: () => this.patch(c.id, { on: !c.on }, true), rename: (e) => this.patch(c.id, { name: e.target.value }, true), hasDir: c.dir != null, dir: c.dir ?? '', setDir: (e) => this.patch(c.id, { dir: e.target.value }, true),
+      own: () => this.patch(c.id, { dir: c.dir == null ? s.folder : null }, true), ownLabel: c.dir == null ? '다른 위치에 저장' : '공통 위치로', pct: p * 100 + '%', status: !c.on ? '저장 안 함' : p >= 1 ? '저장됨' : p > 0 ? '저장 중 ' + Math.round(p * 100) + '%' : '대기 중' }; });
+    return { v, title, ed, it, listing: !ec, guideX: s.guideX, stageRef: this.stageRef, total: tc ? '/ 제목 ' + tc.sec + '초' : '/ 29:52.0', clips, rows, thumbs, wave, dlg, fadeNow, done, busy, t, pend: pending ? { x: pc(Math.min(s.pending, t)), w: pc(Math.abs(t - s.pending)) } : null,
+      isStart: cur === 'start', isEdit: cur === 'edit', count: s.clips.length, noClips: !s.clips.length, noUndo: !s.past.length, noPending: !pending, onCount: on.length,
+      pieces: [[0, 3], [5, 4], [12, 4]].map(([a, n], k) => ({ grow: n, shots: thumbs.slice(a, a + n), hue: HUES[k][0], rot: [-5, 2, -3][k] + 'deg', dy: [10, -8, 12][k] + 'px' })),
+      goStart: () => this.setState({ screen: 'start', ed: null, tp: null, playing: false, dlg: false }), loadFile: () => this.setState({ screen: 'edit' }), over: (e) => e.preventDefault(), drop: (e) => { e.preventDefault(); this.setState({ screen: 'edit' }); },
+      undo: () => this.setState((o) => ({ tp: null, clips: o.past[o.past.length - 1], past: o.past.slice(0, -1) })),
+      now: tc ? fmt(s.tp ?? 0) : fmt(t), b5: () => this.go(t - 5), f5: () => this.go(t + 5), bf: () => this.go(t - 1 / 30), ff: () => this.go(t + 1 / 30), toggle: () => (live && s.tp == null ? this.playClip(ec) : this.setState({ playing: !s.playing, until: s.tp != null || ec ? s.until : null, t: t >= D ? 0 : t })), playLabel: s.playing ? '일시정지' : '재생', playIcon: s.playing ? 'M4 3h4v14H4zM12 3h4v14h-4z' : 'M5 2.5v15L17.5 10z',
+      markIn: () => this.setState({ pending: t, ed: null, tp: null }), markOut: () => this.markOut(), inBg: pending ? '#38323f' : '#ff7a6b', inInk: pending ? '#f5f1f7' : '#2b0d09', outBg: pending ? '#ff7a6b' : '#38323f', outInk: pending ? '#2b0d09' : '#f5f1f7',
+      hint: live ? '화면의 글자를 끌어서 위치를 옮길 수 있습니다. 재생을 누르면 제목 화면부터 이어서 보여줍니다.' : pending ? fmt(s.pending) + '부터 구간을 만드는 중입니다. 끝나는 곳에서 종료 표시를 누르세요.' : '구간의 양 끝을 끌면 시작과 종료 지점을 옮길 수 있습니다.',
+      zoom: s.zoom, zoomW: s.zoom * 100 + '%', setZoom: (e) => this.setState({ zoom: +e.target.value }), seek: (e) => this.go(+e.target.value), headX: pc(t), laneRef: this.laneRef, scrollRef: this.scrollRef,
+      ticks: Array.from({ length: Math.ceil(D / step) }, (_, i) => ({ x: pc(i * step), t: mmss(i * step) })).filter((k, i) => D - i * step > step / 5),
+      openSave: () => this.setState({ dlg: true, ed: null, tp: null, prog: null, playing: false }), closeSave: () => this.setState({ dlg: false, prog: null }), closeLabel: done ? '닫기' : '취소', editing: !busy,
+      dlgTitle: done ? on.length + '개 파일을 저장했습니다' : busy ? '저장하고 있습니다' : '파일 이름과 위치를 확인하세요',
+      saveNote: anyBad ? '이름이 비었거나, 겹치거나, 쓸 수 없는 문자(\\ / : * ? " < > |)가 있습니다. 빨간 테두리 칸을 고쳐 주세요.' : '원본 화질 그대로 저장합니다. 제목 화면과 페이드가 들어간 몇 초만 새로 인코딩합니다. 원본 파일은 바뀌지 않습니다.',
+      cantSave: anyBad || !on.length, save: () => this.setState({ prog: 0 }), folder: s.folder, setFolder: (e) => this.setState({ folder: e.target.value }), browse: () => this.say('실제 프로그램에서는 여기서 Windows 폴더 창이 열립니다.'), toast: s.toast };
+  }
+}
+</script>
+</body>
+</html>
