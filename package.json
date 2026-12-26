@@ -1,16 +1,66 @@
 {
-  "name": "video_splitter",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": {
-    "doc": "docs",
-    "test": "test"
-  },
+  "name": "video-splitter",
+  "version": "0.1.0",
+  "description": "Split large camcorder videos into clips with titles and fades",
+  "main": "src/main/main.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "test:app": "node --test test/app/*.test.js",
+    "fetch-ffmpeg": "node scripts/fetch-ffmpeg.js",
+    "dist": "npm run fetch-ffmpeg && electron-builder --win --x64 --publish never"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC"
+  "author": "commst",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  },
+  "dependencies": {
+    "@fontsource/black-han-sans": "^6.0.0",
+    "@fontsource/gothic-a1": "^6.0.0",
+    "@fontsource/gowun-batang": "^6.0.0",
+    "@fontsource/nanum-myeongjo": "^6.0.0",
+    "@fontsource/nanum-pen-script": "^6.0.0"
+  },
+  "productName": "Video Splitter",
+  "private": true,
+  "build": {
+    "appId": "com.commst.videosplitter",
+    "productName": "Video Splitter",
+    "files": [
+      "src/**",
+      "package.json",
+      "!node_modules/@fontsource/**/*.woff",
+      "!node_modules/@fontsource/gothic-a1/files/*-{100,200,300,800,900}-*",
+      "!node_modules/@fontsource/nanum-myeongjo/files/*-{700,800}-*"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor",
+        "to": "bin",
+        "filter": [
+          "*.exe",
+          "*.txt"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "VideoSplitter-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "VideoSplitter-Portable-${version}.${ext}"
+    }
+  }
 }

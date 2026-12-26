@@ -1,0 +1,38 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run fetch-ffmpeg
+      - name: Test the splitting engine
+        run: npm test
+      - name: Build the installer
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Test the built app
+        run: npm run test:app
+        env:
+          VS_APP: ${{ github.workspace }}\dist\win-unpacked\Video Splitter.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VideoSplitter-Windows
+          path: dist/VideoSplitter-*.exe
+          if-no-files-found: error
